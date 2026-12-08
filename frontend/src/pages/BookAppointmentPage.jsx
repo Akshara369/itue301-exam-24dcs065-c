@@ -69,7 +69,10 @@ export default function BookAppointmentPage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Unable to book this appointment.');
-      const appointment = result.appointment || result.data || result;
+      const appointment = result.appointment || result.data?.appointment || result.data || result;
+      if (!appointment.appointmentNo) {
+        throw new Error('The server did not return an appointment number.');
+      }
       setMessage(`Appointment booked: ${appointment.appointmentNo}`);
       setDate('');
       setTimeSlot('');
