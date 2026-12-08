@@ -97,3 +97,42 @@ occurred on `/`; opening `/doctor` requested
 
 For the submission report, capture the terminal output of `npm run build` and
 the browser DevTools Network tab with Slow 3G enabled while opening `/doctor`.
+
+## Task 5: caching, asynchronous reminders, and scaling
+
+### Doctor cache timings
+
+`GET /api/v1/doctors` uses the in-memory `node-cache` key `doctors:all` with a
+60-second TTL. A successful MongoDB read returns `X-Cache: MISS`; a cached
+response returns `X-Cache: HIT`. Updating doctor availability deletes the key.
+
+The following local HTTP measurements (milliseconds, Node `fetch`, warmed
+connection, local MongoDB) each verified the matching `X-Cache` header:
+
+| Response | Request 1 | Request 2 | Request 3 | Average |
+| --- | ---: | ---: | ---: | ---: |
+| MISS | 11.41 | 4.82 | 3.09 | 6.44 |
+| HIT | 2.52 | 1.63 | 2.96 | 2.37 |
+
+The cache hits averaged 2.37 ms versus 6.44 ms for misses because hits avoid
+the MongoDB query; repeat these requests in Postman to capture examination
+screenshots on the submission machine.
+
+### Reminder event evidence
+
+The saved appointment emits `appointment-booked`; the shared `EventEmitter`
+listener simulates a two-second SMS reminder without delaying the 201 response.
+Captured local API log order:
+
+```text
+[REMINDER] start [2026-12-08T08:53:32.090Z] appointment=MS17967200120827780 doctor=Dr Cache date=2026-12-09 time=10:30
+[POST] [/api/v1/appointments] [201] [31.96 ms]
+[REMINDER] done [2026-12-08T08:53:34.104Z] appointment=MS17967200120827780 doctor=Dr Cache date=2026-12-09 time=10:30
+```
+
+### Three-instance scaling analysis
+
+- `node-cache` is per process, so instances can serve stale or divergent values; use Redis with shared keys and invalidation.
+- An in-process `EventEmitter` reaches only its own instance and loses work on restart; publish reminders to a durable broker and process them with idempotent workers.
+- Two instances can both pass the slot-clash query before either inserts; use an atomic slot reservation or database-enforced unique active-slot constraint, releasing reservations on cancellation.
+- Keep API instances stateless: shared cache, durable jobs, and booking invariants belong in Redis, a broker, or MongoDB rather than process memory.

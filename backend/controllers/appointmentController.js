@@ -4,6 +4,7 @@ const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
 const AppError = require('../utils/AppError');
 const { VISIT_STATUS_FLOW } = require('../constants/appointment');
+const appointmentEvents = require('../events/appointmentEvents');
 
 function createAppointmentNo() {
   return `MS${Date.now()}${crypto.randomInt(1000, 10000)}`;
@@ -40,6 +41,13 @@ async function createAppointment(req, res) {
     fee,
   });
   await appointment.populate('doctorId', 'name specialization');
+
+  appointmentEvents.emit('appointment-booked', {
+    appointmentNo: appointment.appointmentNo,
+    doctorName: doctor.name,
+    date: appointment.date.toISOString().slice(0, 10),
+    timeSlot: appointment.timeSlot,
+  });
 
   return res.status(201).json({ success: true, data: { appointment } });
 }

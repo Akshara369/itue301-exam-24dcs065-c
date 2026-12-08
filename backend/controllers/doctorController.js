@@ -1,10 +1,23 @@
 const mongoose = require('mongoose');
 const Doctor = require('../models/Doctor');
 const AppError = require('../utils/AppError');
+const { DOCTORS_CACHE_KEY, doctorCache } = require('../utils/doctorCache');
 
 async function listDoctors(req, res) {
-  const doctors = await Doctor.find().sort({ name: 1 });
-  return res.status(200).json({ success: true, data: { doctors } });
+  const cachedDoctors = doctorCache.get(DOCTORS_CACHE_KEY);
+  if (cachedDoctors !== undefined) {
+    return res
+      .set('X-Cache', 'HIT')
+      .status(200)
+      .json({ success: true, data: { doctors: cachedDoctors } });
+  }
+
+  const doctors = await Doctor.find().sort({ name: 1 }).lean();
+  doctorCache.set(DOCTORS_CACHE_KEY, doctors);
+  return res
+    .set('X-Cache', 'MISS')
+    .status(200)
+    .json({ success: true, data: { doctors } });
 }
 
 async function toggleAvailability(req, res) {
@@ -19,6 +32,7 @@ async function toggleAvailability(req, res) {
 
   doctor.isAvailable = !doctor.isAvailable;
   await doctor.save();
+  doctorCache.del(DOCTORS_CACHE_KEY);
   return res.status(200).json({ success: true, data: { doctor } });
 }
 
