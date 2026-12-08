@@ -15,6 +15,64 @@ Set `VITE_API_URL` in `frontend/.env` to the Express API base URL (for example,
 `http://localhost:5000/api/v1`). The protected pages require a valid patient or
 doctor login from the backend.
 
+## Backend setup
+
+From the repository root, copy `.env.example` to `backend/.env`, replace
+`JWT_SECRET` with a long random value, and set `MONGO_URI` to your MongoDB
+connection string. In PowerShell:
+
+```powershell
+Copy-Item .env.example backend/.env
+cd backend
+npm install
+npm start
+```
+
+The API listens on `http://localhost:5000`. The doctor list is public; the
+remaining endpoints use Bearer JWT authentication and the role rules shown.
+The registration endpoint always creates patients. Create a doctor login
+directly in MongoDB with `role: "doctor"`; doctor profile data is stored in the
+separate `Doctor` collection.
+
+Seed or verify the three sample doctor profiles (including one unavailable
+doctor) with:
+
+```powershell
+cd backend
+npm run seed
+```
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| POST | `/api/v1/auth/register` | Public; always creates a patient |
+| POST | `/api/v1/auth/login` | Public |
+| GET | `/api/v1/doctors` | Public |
+| PATCH | `/api/v1/doctors/:id` | Doctor |
+| POST | `/api/v1/appointments` | Patient |
+| GET | `/api/v1/appointments/my` | Patient |
+| PATCH | `/api/v1/appointments/:id/cancel` | Owner |
+| PATCH | `/api/v1/appointments/:id/status` | Doctor |
+
+### Richardson Maturity Model
+
+Level 2: resources have URI-addressable endpoints and HTTP methods express actions.
+The API uses JSON and meaningful HTTP status codes, but has no hypermedia controls to reach Level 3.
+
+### Database error response evidence
+
+Registering an email address that already exists returns HTTP 409 rather than
+exposing the raw MongoDB error:
+
+```json
+{
+  "success": false,
+  "message": "email already exists."
+}
+```
+
+Mongoose validation errors return HTTP 400 with a `message` and an `errors`
+array containing the individual validation messages.
+
 ## Task 2: lazy loading and performance evidence
 
 `DoctorPanel` is imported with `React.lazy` and rendered inside `Suspense`. It is
