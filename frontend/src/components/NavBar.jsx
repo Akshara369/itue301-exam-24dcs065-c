@@ -25,12 +25,12 @@ export default function NavBar() {
             <NavLink to="/" end>Home</NavLink>
             {role === 'doctor' ? (
               <NavLink to="/doctor">Doctor panel</NavLink>
-            ) : (
+            ) : role === 'patient' ? (
               <>
                 <NavLink to="/book">Book appointment</NavLink>
                 <NavLink to="/my-appointments">My appointments</NavLink>
               </>
-            )}
+            ) : null}
             <button
               className="nav-logout"
               type="button"
@@ -54,7 +54,10 @@ export default function NavBar() {
             </button>
           </>
         ) : (
-          <NavLink to="/">Log in</NavLink>
+          <>
+            <NavLink to="/" end>Home</NavLink>
+            <NavLink to="/login">Log in</NavLink>
+          </>
         )}
       </nav>
     </header>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AppointmentCard from '../components/AppointmentCard';
 import { useAuth } from '../context/AuthContext';
 
@@ -122,28 +122,41 @@ export default function MyAppointmentsPage() {
 
   return (
     <section className="content-page content-page--appointments">
-      <div className="page-heading">
-        <p className="eyebrow">Your care at a glance</p>
-        <h1>My appointments</h1>
-        <p>Review your bookings and their latest status.</p>
+      <div className="page-heading-row">
+        <div className="page-heading">
+          <p className="eyebrow">Your care at a glance</p>
+          <h1>My appointments</h1>
+          <p>Review your bookings and their latest status.</p>
+        </div>
+        <Link className="button button--primary heading-action" to="/book">
+          <span aria-hidden="true">＋</span>
+          Book appointment
+        </Link>
       </div>
 
-      <div className="appointment-filters">
-        <label>
-          Status
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-            <option value="All">All statuses</option>
-            {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
-          </select>
-        </label>
-        <label>
-          Visit type
-          <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
-            <option value="All">All visit types</option>
-            <option value="in-person">in-person</option>
-            <option value="video">video</option>
-          </select>
-        </label>
+      <div className="appointment-toolbar">
+        {!loading && !error && (
+          <p className="appointment-count">
+            {filteredAppointments.length} {filteredAppointments.length === 1 ? 'appointment' : 'appointments'}
+          </p>
+        )}
+        <div className="appointment-filters">
+          <label>
+            Status
+            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+              <option value="All">All statuses</option>
+              {STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
+            </select>
+          </label>
+          <label>
+            Visit type
+            <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
+              <option value="All">All visit types</option>
+              <option value="in-person">in-person</option>
+              <option value="video">video</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       {loading && <p className="loading" role="status">Loading your appointments…</p>}
