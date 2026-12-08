@@ -1,6 +1,6 @@
 export default function DoctorPanel() {
   return (
-    <section className="content-page">
+    <section className="content-page content-page--doctor">
       <div className="page-heading">
         <p className="eyebrow">Clinical workspace</p>
         <h1>Doctor panel</h1>

@@ -84,7 +84,7 @@ export default function BookAppointmentPage() {
   }
 
   return (
-    <section className="content-page">
+    <section className="content-page content-page--booking">
       <div className="page-heading">
         <p className="eyebrow">Plan your visit</p>
         <h1>Book an appointment</h1>

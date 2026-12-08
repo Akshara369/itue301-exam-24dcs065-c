@@ -121,7 +121,7 @@ export default function MyAppointmentsPage() {
   }
 
   return (
-    <section className="content-page">
+    <section className="content-page content-page--appointments">
       <div className="page-heading">
         <p className="eyebrow">Your care at a glance</p>
         <h1>My appointments</h1>
